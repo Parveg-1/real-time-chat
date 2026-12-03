@@ -19,13 +19,13 @@ import { daysAgo, minutesAgo } from "../utils/mockTime.js";
 
 export const messages = [
   // --------------------------------------------------
-  // Chat 1: Ayesha and Daniel
+  // Chat 1: parveg and Daniel
   // --------------------------------------------------
   {
     id: "msg-1",
     chatId: "chat-1",
     senderId: "user-2",
-    text: "Hey Ayesha! Did you see the new dashboard design?",
+    text: "Hey parveg! Did you see the new dashboard design?",
     type: "text",
     createdAt: daysAgo(1, 1, 0),
     status: "read",
