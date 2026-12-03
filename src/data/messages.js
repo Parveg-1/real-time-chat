@@ -143,7 +143,7 @@ export const messages = [
   },
 
   // --------------------------------------------------
-  // Chat 2: Ayesha and Mia
+  // Chat 2: Parveg and Mia
   // --------------------------------------------------
   {
     id: "msg-9",
@@ -319,13 +319,13 @@ export const messages = [
   },
 
   // --------------------------------------------------
-  // Chat 4: Ayesha and Omar
+  // Chat 4: Parveg and Omar
   // --------------------------------------------------
   {
     id: "msg-20",
     chatId: "chat-4",
     senderId: "user-4",
-    text: "Hey Ayesha, I uploaded the project brief for the client.",
+    text: "Hey Parveg, I uploaded the project brief for the client.",
     type: "file",
     createdAt: daysAgo(2, 3, 0),
     status: "read",
@@ -401,7 +401,7 @@ export const messages = [
   },
 
   // --------------------------------------------------
-  // Chat 5: Ayesha and Sofia
+  // Chat 5: Parveg and Sofia
   // --------------------------------------------------
   {
     id: "msg-24",
@@ -542,7 +542,7 @@ export const messages = [
   },
 
   // --------------------------------------------------
-  // Chat 7: Ayesha and Lucas
+  // Chat 7: Parveg and Lucas
   // --------------------------------------------------
   {
     id: "msg-32",
@@ -591,13 +591,13 @@ export const messages = [
   },
 
   // --------------------------------------------------
-  // Chat 8: Ayesha and Emma
+  // Chat 8: Parveg and Emma
   // --------------------------------------------------
   {
     id: "msg-35",
     chatId: "chat-8",
     senderId: "user-7",
-    text: "Ayesha! The new profile page looks lovely.",
+    text: "Parveg! The new profile page looks lovely.",
     type: "text",
     createdAt: daysAgo(1, 6, 0),
     status: "read",
