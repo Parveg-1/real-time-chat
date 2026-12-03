@@ -118,7 +118,7 @@ function Register() {
           <Input
             label="Full name"
             type="text"
-            placeholder="Ayesha Khan"
+            placeholder="Parveg"
             icon={UserRound}
             error={errors.fullName?.message}
             {...register("fullName")}
@@ -127,7 +127,7 @@ function Register() {
           <Input
             label="Username"
             type="text"
-            placeholder="ayesha_k"
+            placeholder="parveg_k"
             error={errors.username?.message}
             {...register("username")}
           />
@@ -136,7 +136,7 @@ function Register() {
         <Input
           label="Email"
           type="email"
-          placeholder="you@example.com"
+          placeholder="Parveg@example.com"
           icon={Mail}
           error={errors.email?.message}
           {...register("email")}
