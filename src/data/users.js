@@ -17,7 +17,7 @@ export const users = [
     name: "Parveg",
     username: "Parveg",
     email: "Parveg@example.com",
-    avatar: "https://i.pravatar.cc/150?img=47",
+    avatar: "",
     about: "Frontend developer. Coffee, clean UI, and good conversations.",
     online: true,
     lastSeen: minutesAgo(0),
