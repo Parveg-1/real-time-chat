@@ -1,11 +1,68 @@
 # Real-Time Chat Application — Frontend
 
-A modern, responsive chat application frontend built with React and Vite.
+A modern, responsive chat application frontend built with React, Vite, Tailwind CSS, React Router, and Zustand.
 
-> **Current phase:** Frontend only. No backend, database, JWT, or Socket.IO connection is implemented yet.
-> Mock data and simulated real-time behavior will be used so the interface can be explored and tested.
+> **Scope:** Frontend only. No backend, database, JWT, or Socket.IO connection is implemented yet.
+> Mock data and simulated real-time behavior are used so the interface can be explored and tested.
 
-This README is being updated step by step as the project grows. The complete documentation will be finished in Step 21.
+## At a Glance
+
+| Item | Value |
+|---|---|
+| Project status | ✅ Frontend complete and tested |
+| Backend | Not connected yet; the integration plan is in Section 29 |
+| Demo email | `demo@chat.com` |
+| Demo password | `123456` |
+| Main routes | `/login`, `/register`, `/dashboard`, `/profile`, `/settings` |
+| State management | Zustand |
+| Styling | Tailwind CSS v4 with class-based dark mode |
+| Automated tests | 56 Node store/utility tests + 42 Playwright browser tests |
+| Build tool | Vite |
+
+## Contents
+
+**Getting started**
+
+- [1. Project Introduction](#1-project-introduction)
+- [2. Project Objectives](#2-project-objectives)
+- [3. Features](#3-features)
+- [4. Technology Stack](#4-technology-stack)
+- [5. Prerequisites](#5-prerequisites)
+- [6. Installation](#6-installation)
+- [7. How to Run the Project](#7-how-to-run-the-project)
+- [8. Folder Structure](#8-folder-structure)
+- [9. Tailwind CSS Configuration](#9-tailwind-css-configuration)
+
+**Components, routes, and state**
+
+- [10. Common Reusable Components](#10-common-reusable-components)
+- [11. Login and Registration Pages](#11-login-and-registration-pages)
+- [12. Routing](#12-routing)
+- [13. Mock Data](#13-mock-data)
+- [14. Zustand Stores](#14-zustand-stores)
+- [15. Dashboard Layout](#15-dashboard-layout)
+
+**Feature guides**
+
+- [16. Conversation List](#16-conversation-list)
+- [17. Chat Header and Message Window](#17-chat-header-and-message-window)
+- [18. Sending and Displaying Messages](#18-sending-and-displaying-messages)
+- [19. Message Actions](#19-message-actions)
+- [20. Search and Contact Management](#20-search-and-contact-management)
+- [21. Group Chats](#21-group-chats)
+- [22. Media Sharing](#22-media-sharing)
+- [23. Notifications](#23-notifications)
+- [24. Profile and Settings](#24-profile-and-settings)
+- [25. Responsive Design](#25-responsive-design)
+- [26. Testing](#26-testing)
+
+**Project reference**
+
+- [27. Development Status](#27-development-status)
+- [28. Known Limitations](#28-known-limitations)
+- [29. Future Backend Integration Plan](#29-future-backend-integration-plan)
+- [30. Project Documentation](#30-project-documentation)
+- [31. License](#31-license)
 
 ---
 
@@ -31,23 +88,25 @@ The main goal of this phase is to build a clean, responsive, beginner-friendly R
 
 ## 3. Features
 
-The final frontend will include:
+The completed frontend includes:
 
-- Login and registration pages with mock authentication.
-- Three-column desktop dashboard.
-- Conversation list with search.
-- Contact search, add/remove contacts, and starting new chats.
-- In-conversation message search.
-- Chat window with message history.
-- Sending, editing, deleting, replying, forwarding, and reacting to messages.
-- Group chats with creation, member management, and group info.
-- Media sharing UI for images, videos, PDFs, and documents.
-- Notifications dropdown and unread counters.
-- Profile and settings pages.
-- Light and dark themes.
-- Responsive layouts for desktop, tablet, and mobile.
+- Login and registration pages with mock authentication and validation.
+- A protected three-column desktop dashboard.
+- A conversation list with search, unread filters, group filters, pinned chats, and unread badges.
+- Contact search, add/remove contacts, and starting new private chats.
+- In-conversation message search with highlighted results.
+- A chat window with message history, date separators, and read receipts.
+- Sending, editing, deleting, replying to, forwarding, reacting to, and copying messages.
+- Group chats with creation, member management, admin controls, group info, and leaving.
+- Media sharing UI for images, videos, PDFs, and documents, including local previews.
+- A shared media library with type filters and search.
+- Notifications with a flyout, unread counters, tabs, mark-all-read, and message links.
+- Profile and settings pages with editable profile data and persisted preferences.
+- Light, dark, and system themes.
+- Responsive layouts for phones, tablets, and desktop screens.
+- Automated store, utility, and browser end-to-end tests.
 
-Features will be added step by step.
+The interface uses mock data and simulated replies. Real accounts, uploads, and multi-user synchronization require the future backend.
 
 ---
 
@@ -59,16 +118,19 @@ Features will be added step by step.
 | Vite | Development server and production build tool. |
 | JavaScript (.jsx/.js) | Main programming language. |
 | Tailwind CSS | Utility-first CSS framework for styling. |
-| React Router DOM | Page navigation and routing. |
-| Zustand | Global state management. |
+| React Router DOM | Page navigation and protected routes. |
+| Zustand | Global state management with selectors and persistence. |
 | Lucide React | Icon library. |
-| React Hot Toast | Small success/error notifications. |
+| React Hot Toast | Small success, error, and information messages. |
 | React Hook Form | Form state management. |
 | Zod | Form validation. |
 | @hookform/resolvers | Connects Zod validation rules to React Hook Form. |
-| date-fns | Date and time formatting (optional). |
-| emoji-picker-react | Emoji picker UI (optional). |
-| Axios | HTTP client ready for future API integration (optional). |
+| date-fns | Date and time formatting. |
+| emoji-picker-react | Lazy-loaded emoji picker. |
+| Axios | Installed for the future API layer; no request is made yet. |
+| Node test runner | Store and utility tests (`node --test`). |
+| oxlint | Fast JavaScript linting. |
+| Playwright | Temporary external end-to-end browser suite. |
 
 No TypeScript and no Redux are used.
 
@@ -78,7 +140,7 @@ No TypeScript and no Redux are used.
 
 Before running the project, install:
 
-- [Node.js](https://nodejs.org/) (version 18 or newer recommended)
+- [Node.js](https://nodejs.org/) version **20.19+** or **22.12+** (tested with Node 20.20.2)
 - npm (comes with Node.js)
 
 Check your versions:
@@ -87,6 +149,8 @@ Check your versions:
 node -v
 npm -v
 ```
+
+A modern browser such as Chrome, Edge, Firefox, or Safari is recommended. The automated browser suite is tested with Chromium only.
 
 ---
 
@@ -104,29 +168,64 @@ cd real-time-chat-app
 npm install
 ```
 
----
-
-## 7. How to Run the Project
-
-Start the development server:
+3. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-Then open the local URL printed in the terminal (usually `http://localhost:5173`).
+4. Open the local URL printed in the terminal, usually `http://localhost:5173`.
 
-Create a production build:
+### Demo account
 
-```bash
-npm run build
-```
+The frontend uses one simulated account:
 
-Preview the production build:
+| Field | Value |
+|---|---|
+| Email | `demo@chat.com` |
+| Password | `123456` |
 
-```bash
-npm run preview
-```
+Registration is also simulated. A newly registered account is not saved because there is no backend yet, so use the demo account to sign in.
+
+---
+
+## 7. How to Run the Project
+
+### Available scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the Vite development server with hot reload. |
+| `npm run build` | Creates an optimized production build in `dist/`. |
+| `npm run preview` | Serves the production build locally. |
+| `npm run lint` | Runs oxlint over the project. |
+| `npm test` | Runs the Node store and utility tests. |
+
+### Suggested walkthrough
+
+After signing in with the demo account:
+
+1. Open **Daniel Lee** to see the chat header, message history, replies, and read receipts.
+2. Send a message ending in `?` to trigger the deterministic simulated reply.
+3. Use the message action menu to reply, edit, delete, forward, copy, or react.
+4. Open **Contacts** to search, add, remove, or message a person.
+5. Open **Groups**, then create a group or manage an existing one.
+6. Open **Media** to search shared photos, videos, and files.
+7. Use the bell to read, clear, or open notifications.
+8. Try **Profile** and **Settings**, then reload to confirm persistence.
+9. Resize the browser or use device emulation to check the phone, tablet, and desktop layouts.
+
+### Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| The development port is already in use | Run `npm run dev -- --port 5174` or stop the other process. |
+| `/dashboard` redirects to `/login` | Sign in first. Protected routes intentionally redirect signed-out visitors. |
+| A Vite command-lock error appears while starting the app | Stop the other Vite process for this project, or start with `--bypass-lock`. |
+| A sent attachment preview disappears after reload | Expected: previews use local blob URLs and are not uploaded. |
+| The theme does not change | Check the theme cards in Settings and the operating-system theme when using System. |
+| Settings or login state look stale | Clear `pulsechat-auth` and `pulsechat-settings` from browser localStorage, then reload. |
+| `npm test` fails with an unsupported environment | Use Node 20.19+ or 22.12+; the suite uses the built-in `node:test` runner. |
 
 ---
 
@@ -2477,7 +2576,91 @@ The header also uses smaller horizontal padding below `sm`. The conversation nam
 
 ---
 
-## 26. Development Status
+## 26. Testing
+
+Step 20 checks the frontend at two levels: fast store and utility tests that run in Node, and browser end-to-end tests that exercise real user flows in Chromium.
+
+### Test commands
+
+```bash
+npm test        # store and utility tests (Node's built-in test runner)
+npm run lint    # oxlint
+npm run build   # production build
+```
+
+The project test script is:
+
+```json
+"test": "node --test tests/"
+```
+
+Node 20's built-in test runner is used instead of Vitest because the current Vitest and jsdom versions are not compatible with this Node version. The tests do not need a browser or a test framework dependency.
+
+### Store and utility tests
+
+| File | Tests | What it covers |
+|---|---|---|
+| `tests/setup.js` | — | Fake `window`, `localStorage`, and `document` helpers so Zustand persistence works outside a browser. |
+| `tests/utils.test.js` | 13 | Chat time formatting, sorting, participants, date grouping, previews, file sizes, attachment limits, blob URL cleanup, and theme helpers. |
+| `tests/stores.test.js` | 13 | Demo login and logout, profile updates, contacts, notification actions and limits, and settings persistence. |
+| `tests/chatStore.test.js` | 30 | Chat selection, unread counts, sending, simulated replies, notifications, private chats, groups, admins, leaving, editing, deleting, forwarding, reactions, and typing. |
+
+All **56** tests pass. The tests import the real stores and mock data, so they catch mismatches between store actions and the data they depend on.
+
+### Browser end-to-end tests
+
+The temporary Playwright suite lives outside the project at `/tmp/opencode/pulsechat-e2e`. Playwright is not added to the project dependencies because this phase is frontend-only and the suite is a temporary verification tool.
+
+```bash
+cd /tmp/opencode/pulsechat-e2e
+npx playwright test
+```
+
+The Playwright config starts the Vite dev server on port `5199`, runs one worker, and keeps a trace and screenshot when a test fails.
+
+| Spec file | Tests | What it covers |
+|---|---|---|
+| `auth.spec.js` | 7 | Protected routes, login validation, invalid credentials, demo login, logout, registration validation, duplicate email, and remember me. |
+| `chat.spec.js` | 10 | Conversation search and filters, opening a chat, sending, simulated typing and reply, replying, editing, deleting, forwarding, reactions, and message search. |
+| `contacts-groups.spec.js` | 7 | Contact search/add/remove, starting a private chat, group search, member management, leaving, and creating a group. |
+| `notifications-media.spec.js` | 5 | Notification counts, opening a notification, marking all read, clearing read items, shared media filters, attachments, and attachment removal. |
+| `profile-settings.spec.js` | 7 | Profile validation, saving and reloading, discarding changes, theme persistence, notification/privacy switches, read receipts, and resetting settings. |
+| `responsive.spec.js` | 6 | Phone list/chat switching, the back button, the mobile drawer, a mobile dialog, the tablet two-column layout, and the desktop three-column layout. |
+
+All **42** browser tests pass: 36 desktop tests and 6 mobile/tablet tests.
+
+### Final verification results
+
+| Check | Result |
+|---|---|
+| `npm test` | ✅ 56 / 56 passed |
+| Playwright desktop suite | ✅ 36 / 36 passed |
+| Playwright mobile/tablet suite | ✅ 6 / 6 passed |
+| `npm run lint` | ✅ No errors |
+| `npm run build` | ✅ Built successfully |
+| Dev routes `/`, `/login`, `/register`, `/dashboard`, `/profile`, `/settings` | ✅ HTTP 200 |
+| Existing settings/notification integration test | ✅ Passed |
+
+### Issues found while testing
+
+- The demo user's name had a trailing space, which made avatar initials and message text inconsistent. It was corrected in the mock data.
+- Some tests originally hardcoded the demo user's display name. They now read the name from `src/data/users.js`, so renaming the demo user does not break the tests.
+- Several assertions matched both a message bubble and the conversation preview. They now target the first match or a specific panel.
+- The group navigation button and the "Groups" conversation filter share the same text. Tests now scope the group dialog actions to the sidebar navigation.
+
+### Testing limitations
+
+- End-to-end tests are not stored in the project and require the temporary Playwright folder and browser binaries. They are not part of a CI pipeline.
+- Only Chromium is tested. Firefox and WebKit are not covered.
+- There are no component rendering tests yet. Store and utility tests run in Node without a DOM.
+- There is no visual regression testing and no automated accessibility audit.
+- Simulated replies use real timers, so those tests are slower than the store tests.
+- Mobile behavior is tested with Chromium device emulation, not on a physical iOS or Android device.
+- Tests use the mock frontend data. They do not validate a backend, network failure handling, or multi-user synchronization.
+
+---
+
+## 27. Development Status
 
 | Step | Description | Status |
 |---|---|---|
@@ -2500,13 +2683,13 @@ The header also uses smaller horizontal padding below `sm`. The conversation nam
 | 17 | Implement notifications | ✅ Complete |
 | 18 | Implement profile and settings | ✅ Complete |
 | 19 | Implement responsive design | ✅ Complete |
-| 20 | Test all frontend features | ⏳ Pending |
+| 20 | Test all frontend features | ✅ Complete |
 | 21 | Complete README.md | ⏳ Pending |
 | 22 | Complete CONCEPTS_AND_SYNTAX.txt | ⏳ Pending |
 
 ---
 
-## 27. Known Limitations
+## 28. Known Limitations
 
 - There is no real backend yet.
 - Authentication is simulated.
@@ -2542,7 +2725,7 @@ The header also uses smaller horizontal padding below `sm`. The conversation nam
 
 ---
 
-## 28. Future Backend Integration Plan
+## 29. Future Backend Integration Plan
 
 The frontend is being prepared for a future backend using:
 
@@ -2556,6 +2739,6 @@ Mock functions will be replaced with Axios API calls, and simulated real-time ev
 
 ---
 
-## 29. License
+## 30. License
 
 This project is for learning and development purposes.

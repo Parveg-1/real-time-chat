@@ -15,7 +15,7 @@ const {
   DEFAULT_SETTINGS,
   useSettingsStore,
 } = await import("../src/store/settingsStore.js");
-const { CURRENT_USER_ID, users } = await import("../src/data/users.js");
+const { CURRENT_USER_ID, currentUser, users } = await import("../src/data/users.js");
 const { notifications: initialNotifications } = await import(
   "../src/data/notifications.js"
 );
@@ -54,12 +54,12 @@ test("login succeeds with the demo account and persists the session", async () =
 
   assert.equal(result.success, true);
   assert.equal(useAuthStore.getState().isAuthenticated, true);
-  assert.equal(useAuthStore.getState().user.name, "Ayesha Khan");
+  assert.equal(useAuthStore.getState().user.name, currentUser.name);
   assert.equal(useAuthStore.getState().error, "");
 
   const saved = JSON.parse(storage.getItem("pulsechat-auth"));
   assert.equal(saved.state.isAuthenticated, true);
-  assert.equal(saved.state.user.name, "Ayesha Khan");
+  assert.equal(saved.state.user.name, currentUser.name);
 });
 
 test("login rejects a wrong password and keeps the user signed out", async () => {

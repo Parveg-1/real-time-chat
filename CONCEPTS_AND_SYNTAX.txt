@@ -4121,6 +4121,404 @@ src/components/layout/AccountLayout.jsx
 src/components/layout/AuthLayout.jsx
 
 ==================================================
+102. Testing with Node's Built-in Test Runner
+==================================================
+
+Purpose:
+Run unit and store tests without adding Vitest, Jest, or jsdom.
+
+Project example (tests/chatStore.test.js):
+
+   import test from "node:test";
+   import assert from "node:assert/strict";
+
+   test("selectChat opens a chat", () => {
+     useChatStore.getState().selectChat("chat-1");
+
+     assert.equal(useChatStore.getState().activeChatId, "chat-1");
+   });
+
+Project example (package.json):
+
+   "test": "node --test tests/"
+
+Explanation:
+- node:test is included with Node, so there is no test framework
+  dependency.
+- test(name, fn) registers one test. The runner discovers files in
+  tests/ automatically.
+- node:assert/strict provides equal, deepEqual, match, ok, and throws.
+- A failing assertion stops that test and reports the expected and
+  actual values.
+- Async tests work normally by marking the callback async and awaiting
+  promises.
+- The command reports TAP output with the number of passed and failed
+  tests.
+
+Where used:
+tests/utils.test.js
+tests/stores.test.js
+tests/chatStore.test.js
+package.json
+
+==================================================
+103. Faking Browser Globals in Node Tests
+==================================================
+
+Purpose:
+Let browser-dependent stores and utilities run in a Node process.
+
+Project example (tests/setup.js):
+
+   export function installLocalStorage() {
+     const items = new Map();
+
+     globalThis.localStorage = {
+       getItem: (key) => (items.has(key) ? items.get(key) : null),
+       setItem: (key, value) => items.set(key, String(value)),
+       removeItem: (key) => items.delete(key),
+       clear: () => items.clear(),
+     };
+
+     globalThis.window = {
+       localStorage: globalThis.localStorage,
+     };
+
+     return globalThis.localStorage;
+   }
+
+Explanation:
+- Node does not provide localStorage or window by default.
+- A Map stores string keys and values like the browser API.
+- Zustand's persist middleware reads window.localStorage when a store
+  module is first imported.
+- Installing the fake before the dynamic import prevents the
+  "storage is currently unavailable" warning.
+- The helper returns the fake so tests can inspect saved JSON.
+- A second helper fakes document.documentElement.classList for theme
+  tests.
+
+Where used:
+tests/setup.js
+tests/stores.test.js
+tests/chatStore.test.js
+
+==================================================
+104. Resetting Zustand Stores Between Tests
+==================================================
+
+Purpose:
+Stop one test from changing the data another test depends on.
+
+Project example (tests/chatStore.test.js):
+
+   function resetChatStore() {
+     useChatStore.setState({
+       chats: initialChats.map((chat) => ({
+         ...chat,
+         participantIds: [...chat.participantIds],
+         adminIds: chat.adminIds ? [...chat.adminIds] : undefined,
+       })),
+       messages: initialMessages.map((message) => ({
+         ...message,
+         reactions: message.reactions.map((reaction) => ({
+           ...reaction,
+           userIds: [...reaction.userIds],
+         })),
+       })),
+       activeChatId: null,
+       highlightedMessageId: null,
+       typingByChatId: {},
+       replyingToMessageId: null,
+       editingMessageId: null,
+     });
+   }
+
+Explanation:
+- Zustand keeps state at module level, so every test shares the same
+  store instance.
+- setState replaces only the keys that are provided.
+- Mock arrays are copied with map and spread so a test cannot mutate
+  the imported data.
+- Nested arrays such as participantIds, adminIds, and reaction userIds
+  need their own copies.
+- A reset function should restore both data and UI state such as the
+  active chat and reply/edit targets.
+- Tests call resetChatStore() at the start instead of relying on the
+  order of tests.
+
+Where used:
+tests/chatStore.test.js
+tests/stores.test.js
+
+==================================================
+105. Testing Persisted State
+==================================================
+
+Purpose:
+Prove that a store writes the expected data to browser storage.
+
+Project example (tests/stores.test.js):
+
+   await useAuthStore
+     .getState()
+     .login(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password);
+
+   const saved = JSON.parse(storage.getItem("pulsechat-auth"));
+
+   assert.equal(saved.state.isAuthenticated, true);
+   assert.equal(saved.state.user.name, currentUser.name);
+
+Explanation:
+- Zustand persist stores JSON in this shape:
+
+      {
+        "state": { ...store values },
+        "version": 0
+      }
+
+- JSON.parse turns the saved string back into an object.
+- Assert the storage key, the nested state, and a few important values.
+- Reading the expected name from currentUser keeps the test working if
+  the demo user is renamed.
+- settings tests follow the same pattern with pulsechat-settings.
+
+Where used:
+tests/stores.test.js
+
+==================================================
+106. Testing One Store That Calls Another Store
+==================================================
+
+Purpose:
+Check side effects that happen across store boundaries.
+
+Project example (tests/chatStore.test.js):
+
+   useChatStore.getState().selectChat("chat-2");
+
+   useChatStore
+     .getState()
+     .receiveMessage("chat-1", "user-2", "A new reply");
+
+   const notifications =
+     useNotificationStore.getState().notifications;
+
+   assert.equal(notifications[0].title, "Daniel Lee");
+   assert.equal(notifications[0].chatId, "chat-1");
+   assert.equal(notifications[0].read, false);
+
+Explanation:
+- chatStore calls useNotificationStore.getState() when a message
+  arrives in an inactive conversation.
+- The test resets both stores, performs one action, then inspects the
+  second store.
+- The same test also turns settings off to check that group alerts and
+  muted chats suppress notifications.
+- Testing the result rather than the implementation keeps the test
+  useful if the store is refactored.
+- Timers from simulated replies are not awaited here; the tests use
+  direct receiveMessage calls for deterministic results.
+
+Where used:
+tests/chatStore.test.js
+
+==================================================
+107. End-to-End Testing with Playwright
+==================================================
+
+Purpose:
+Drive the real app in a browser and check complete user journeys.
+
+Project example (tests/helpers.js):
+
+   export async function login(page) {
+     await page.goto("/login");
+
+     await page.getByLabel("Email").fill(DEMO_EMAIL);
+     await page
+       .getByLabel("Password", { exact: true })
+       .fill(DEMO_PASSWORD);
+
+     await page.getByRole("button", { name: "Sign in" }).click();
+
+     await page.waitForURL("**/dashboard");
+   }
+
+Project example (tests/chat.spec.js):
+
+   test("sending a question produces a deterministic reply", async ({
+     page,
+   }) => {
+     await openChat(page, "Daniel Lee");
+
+     await page.getByLabel("Message text").fill("Is this working?");
+     await page.getByRole("button", { name: "Send message" }).click();
+
+     await expect(page.getByText("Is this working?").first())
+       .toBeVisible();
+   });
+
+Explanation:
+- page represents one browser tab.
+- goto opens a URL relative to baseURL in the config.
+- getByLabel, getByRole, and getByText find elements the way a user
+  would, which makes tests less tied to CSS classes.
+- fill, click, and check type into real controls.
+- expect(locator).toBeVisible() waits automatically until the element
+  appears, so most manual sleeps are unnecessary.
+- waitForURL waits for navigation after login.
+- A shared helper keeps every spec from repeating the login steps.
+
+Where used:
+/tmp/opencode/pulsechat-e2e/tests/helpers.js
+/tmp/opencode/pulsechat-e2e/tests/*.spec.js
+
+==================================================
+108. Configuring Playwright Projects and a Dev Server
+==================================================
+
+Purpose:
+Run desktop and mobile tests against a server that Playwright starts.
+
+Project example (playwright.config.js):
+
+   export default defineConfig({
+     testDir: "./tests",
+     workers: 1,
+     use: {
+       baseURL: "http://localhost:5199",
+       trace: "retain-on-failure",
+       screenshot: "only-on-failure",
+     },
+     projects: [
+       {
+         name: "desktop",
+         testIgnore: /responsive\.spec\.js/,
+         use: {
+           ...devices["Desktop Chrome"],
+           viewport: { width: 1440, height: 900 },
+         },
+       },
+       {
+         name: "mobile",
+         testMatch: /responsive\.spec\.js/,
+         use: { ...devices["Pixel 7"] },
+       },
+     ],
+     webServer: {
+       command: "npm run dev -- --port 5199 --strictPort",
+       cwd: projectRoot,
+       url: "http://localhost:5199",
+       reuseExistingServer: true,
+     },
+   });
+
+Explanation:
+- projects let the same suite run with different devices and
+  viewports.
+- testIgnore and testMatch send desktop specs to the desktop project
+  and responsive specs to the mobile project.
+- baseURL means tests can call page.goto("/login").
+- webServer starts Vite before the first test and stops it afterwards.
+- reuseExistingServer avoids a port conflict during local reruns.
+- workers: 1 keeps tests sequential so they do not fight over the same
+  dev server or mock timers.
+- trace and screenshot are saved only for failures, which keeps runs
+  fast while still giving debugging information.
+
+Where used:
+/tmp/opencode/pulsechat-e2e/playwright.config.js
+
+==================================================
+109. Scoping Locators and Handling Duplicate Text
+==================================================
+
+Purpose:
+Select exactly one element when the same text appears in several
+places.
+
+Project example (tests/chat.spec.js):
+
+   await page
+     .locator("button[aria-pressed]")
+     .filter({ hasText: /^Groups$/ })
+     .click();
+
+Project example (tests/chat.spec.js):
+
+   await expect(
+     page.getByText("Is this working?").first()
+   ).toBeVisible();
+
+Project example (tests/responsive.spec.js):
+
+   const drawer = page.getByRole("navigation");
+
+   await expect(
+     drawer.getByRole("button", { name: "Groups", exact: true })
+   ).toBeVisible();
+
+Explanation:
+- A conversation preview and the message bubble can both contain the
+  same text.
+- Playwright strict mode fails when a locator matches more than one
+  element.
+- .first() chooses the first match when any visible match is enough.
+- Scoping with getByRole("navigation") separates the sidebar Groups
+  button from the Groups filter tab.
+- filter({ hasText }) narrows a locator to one label.
+- exact: true avoids matching longer accessible names.
+- Prefer a role or label over a CSS class so the test survives styling
+  changes.
+
+Where used:
+/tmp/opencode/pulsechat-e2e/tests/chat.spec.js
+/tmp/opencode/pulsechat-e2e/tests/contacts-groups.spec.js
+/tmp/opencode/pulsechat-e2e/tests/responsive.spec.js
+
+==================================================
+110. Testing Responsive Layouts and Persistence
+==================================================
+
+Purpose:
+Check breakpoint behavior and confirm saved preferences survive a
+reload.
+
+Project example (tests/responsive.spec.js):
+
+   await page.setViewportSize({ width: 900, height: 900 });
+
+   await expect(page.getByRole("heading", { name: "Chats" }))
+     .toBeVisible();
+   await expect(page.getByRole("heading", { name: "Details" }))
+     .toBeHidden();
+
+Project example (tests/profile-settings.spec.js):
+
+   await page.getByRole("button", { name: /^Dark/ }).click();
+   await expect(page.locator("html")).toHaveClass(/dark/);
+
+   await page.reload();
+   await expect(page.locator("html")).toHaveClass(/dark/);
+
+Explanation:
+- setViewportSize changes the page width at runtime, so one test can
+  check the tablet breakpoint without a second project.
+- toBeHidden asserts that a panel is not visible at that width.
+- The desktop test checks the opposite: all three columns and the
+  navigation rail are visible.
+- page.reload() proves that Zustand persistence restored the theme from
+  localStorage.
+- Assertions on html.class confirm the theme was applied to the
+  document, not just stored.
+- The same reload pattern checks notification and privacy switches.
+
+Where used:
+/tmp/opencode/pulsechat-e2e/tests/responsive.spec.js
+/tmp/opencode/pulsechat-e2e/tests/profile-settings.spec.js
+
+==================================================
 Note
 ==================================================
 

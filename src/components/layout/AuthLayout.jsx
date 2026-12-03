@@ -64,7 +64,8 @@ function AuthLayout({ title, subtitle, children, footer }) {
         </div>
 
         <p className="relative mt-6 text-xs text-indigo-200">
-          Frontend demo · No real messages are sent
+          Frontend  · No real messages are sent
+          Developed by Kh Parveg Hossain 
         </p>
       </aside>
 

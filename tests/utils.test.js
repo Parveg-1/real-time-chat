@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { format } from "date-fns";
 
 import { installDocument } from "./setup.js";
+import { currentUser } from "../src/data/users.js";
 import {
   formatChatTime,
   formatDateLabel,
@@ -79,7 +80,7 @@ test("getOtherParticipant returns the person who is not the current user", () =>
 });
 
 test("getUserById returns a user or null", () => {
-  assert.equal(getUserById("user-1").name, "Ayesha Khan");
+  assert.equal(getUserById("user-1").name, currentUser.name);
   assert.equal(getUserById("missing"), null);
 });
 
