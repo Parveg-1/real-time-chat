@@ -1,6 +1,8 @@
+
 import { useNavigate } from "react-router-dom";
 import {
   Bell,
+  CircleDot,
   Image,
   LogOut,
   MessageCircle,
@@ -15,35 +17,19 @@ import Avatar from "../common/Avatar";
 import { useAuthStore } from "../../store/authStore";
 import { useNotificationStore } from "../../store/notificationStore";
 import { useSettingsStore } from "../../store/settingsStore";
+import { useStatusStore } from "../../store/statusStore";
 
 // Main navigation items.
-// Features that are not built yet show a short information message.
 const navItems = [
   { id: "chats", label: "Chats", icon: MessageCircle, active: true },
-  {
-    id: "contacts",
-    label: "Contacts",
-    icon: Users,
-  },
-  {
-    id: "groups",
-    label: "Groups",
-    icon: UsersRound,
-  },
-  {
-    id: "media",
-    label: "Media",
-    icon: Image,
-  },
-  {
-    id: "notifications",
-    label: "Notifications",
-    icon: Bell,
-  },
+  { id: "status", label: "Status", icon: CircleDot },
+  { id: "contacts", label: "Contacts", icon: Users },
+  { id: "groups", label: "Groups", icon: UsersRound },
+  { id: "media", label: "Media", icon: Image },
+  { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
 // Sidebar is the main navigation rail.
-// expanded = true shows labels and is used inside the mobile drawer.
 function Sidebar({
   expanded = false,
   onNavigate,
@@ -59,22 +45,30 @@ function Sidebar({
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
-  // Count unread notifications for the bell badge.
+  // Count unread notifications.
   const unreadNotifications = useNotificationStore(
     (state) => state.notifications.filter((item) => !item.read).length
   );
 
+  // Read online status visibility setting.
   const showOnlineStatus = useSettingsStore(
     (state) => state.showOnlineStatus
   );
 
-  // Close the mobile drawer, then open an account page.
+  // Count unviewed statuses from other users.
+  const unreadStatuses = useStatusStore((state) =>
+    state.statuses.filter(
+      (status) => !status.viewed && status.userId !== user?.id
+    ).length
+  );
+
+  // Open an account page.
   function handleOpenPage(path) {
     onNavigate?.();
     navigate(path);
   }
 
-  // Sign out and return to the login page.
+  // Sign out and return to login.
   function handleLogout() {
     logout();
     onNavigate?.();
@@ -99,7 +93,9 @@ function Sidebar({
           </span>
 
           {expanded && (
-            <span className="text-base font-bold text-white">PulseChat</span>
+            <span className="text-base font-bold text-white">
+              PulseChat
+            </span>
           )}
         </div>
 
@@ -128,7 +124,9 @@ function Sidebar({
               aria-label={
                 item.id === "notifications" && unreadNotifications > 0
                   ? `${item.label}, ${unreadNotifications} unread`
-                  : item.label
+                  : item.id === "status" && unreadStatuses > 0
+                    ? `${item.label}, ${unreadStatuses} new`
+                    : item.label
               }
               onClick={() => {
                 if (item.id === "contacts") {
@@ -155,6 +153,12 @@ function Sidebar({
                   return;
                 }
 
+                // Status is currently display-only.
+                if (item.id === "status") {
+                  onNavigate?.();
+                  return;
+                }
+
                 if (item.active) {
                   onNavigate?.();
                   return;
@@ -173,24 +177,50 @@ function Sidebar({
               <span className="relative shrink-0">
                 <Icon size={20} />
 
+                {/* Status badge in collapsed sidebar */}
+                {!expanded &&
+                  item.id === "status" &&
+                  unreadStatuses > 0 && (
+                    <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-green-500 px-1 text-[9px] font-bold text-white ring-2 ring-slate-900">
+                      {unreadStatuses > 99 ? "99+" : unreadStatuses}
+                    </span>
+                  )}
+
+                {/* Notification badge in collapsed sidebar */}
                 {!expanded &&
                   item.id === "notifications" &&
                   unreadNotifications > 0 && (
                     <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white ring-2 ring-slate-900">
-                      {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                      {unreadNotifications > 99
+                        ? "99+"
+                        : unreadNotifications}
                     </span>
                   )}
               </span>
 
               {expanded && (
-                <span className="flex-1 text-left">{item.label}</span>
+                <span className="flex-1 text-left">
+                  {item.label}
+                </span>
               )}
 
+              {/* Status badge in expanded sidebar */}
+              {expanded &&
+                item.id === "status" &&
+                unreadStatuses > 0 && (
+                  <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-green-500 px-1.5 text-[10px] font-bold text-white">
+                    {unreadStatuses > 99 ? "99+" : unreadStatuses}
+                  </span>
+                )}
+
+              {/* Notification badge in expanded sidebar */}
               {expanded &&
                 item.id === "notifications" &&
                 unreadNotifications > 0 && (
                   <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">
-                    {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                    {unreadNotifications > 99
+                      ? "99+"
+                      : unreadNotifications}
                   </span>
                 )}
             </button>
