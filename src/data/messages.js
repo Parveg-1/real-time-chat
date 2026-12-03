@@ -2,7 +2,7 @@ import { daysAgo, minutesAgo } from "../utils/mockTime.js";
 
 // Mock messages for the frontend-only phase.
 //
-// Every message has:
+// Every message has: 
 // - id: unique message id
 // - chatId: the conversation this message belongs to
 // - senderId: the user who sent it
