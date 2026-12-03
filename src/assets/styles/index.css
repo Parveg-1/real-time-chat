@@ -1,0 +1,22 @@
+/* Import Tailwind CSS so utility classes like flex, p-4, bg-white work in the app. */
+@import "tailwindcss";
+
+/* Enable class-based dark mode. When the "dark" class is on the html element,
+   dark: utility classes (like dark:bg-gray-900) will be applied. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Basic global styles for the whole application. */
+:root {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+/* Remove default browser margin and set a readable base text color. */
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+/* Make the root element fill the full screen height. */
+#root {
+  min-height: 100vh;
+}
