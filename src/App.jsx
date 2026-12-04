@@ -38,6 +38,16 @@ function App() {
           }
         />
 
+        {/* Status reuses the dashboard shell so navigation and dialogs remain available. */}
+        <Route
+          path="/status"
+          element={
+            <ProtectedRoute>
+              <Dashboard view="status" />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Account pages */}
         <Route
           path="/profile"

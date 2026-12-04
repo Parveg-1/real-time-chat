@@ -229,13 +229,13 @@ After signing in with the demo account:
 
 ---
 
-## 8. Current Folder Structure
+## 8. Folder Structure
 
 ```text
 real-time-chat-app/
 ├── public/
 │   ├── favicon.svg
-│   └── images/                 # Static images will go here
+│   └── images/                 # Optional static images
 │
 ├── src/
 │   ├── assets/
@@ -307,7 +307,7 @@ real-time-chat-app/
 │   │   ├── notificationStore.js # Notification list and read actions
 │   │   └── settingsStore.js    # Persisted appearance, notification, and privacy settings
 │   │
-│   ├── services/               # API configuration for future backend use
+│   ├── services/               # Empty placeholder for future backend API files
 │   │
 │   ├── utils/
 │   │   ├── chatUtils.js        # Chat sorting, timestamps, and participant lookup
@@ -318,6 +318,14 @@ real-time-chat-app/
 │   ├── App.jsx                 # Application route definitions
 │   └── main.jsx                # React entry point, BrowserRouter, and Toaster
 │
+├── tests/
+│   ├── setup.js                # Fake browser globals for Node tests
+│   ├── utils.test.js           # Utility function tests
+│   ├── stores.test.js          # Auth, contact, notification, and settings tests
+│   └── chatStore.test.js       # Chat, group, message, and reaction tests
+│
+├── .gitignore
+├── .oxlintrc.json
 ├── CONCEPTS_AND_SYNTAX.txt
 ├── index.html
 ├── package.json
@@ -343,10 +351,38 @@ real-time-chat-app/
 | `src/pages/` | Page-level components rendered by React Router. |
 | `src/store/` | Zustand stores that hold shared application state. |
 | `src/data/` | Mock data kept separate from UI components. |
-| `src/services/` | Future API and backend connection code. |
+| `src/services/` | Empty placeholder for future API and backend connection code. |
 | `src/utils/` | Small helper functions used by multiple files. |
+| `tests/` | Node test helpers and store/utility test files. |
 
-The common components, authentication pages, mock data, Zustand stores, dashboard layout, chat experience, message actions, contact search, group chats, media sharing, notifications, profile, settings, and responsive behavior are now filled in. Full testing and final documentation are handled in later steps.
+All frontend features, responsive behavior, and automated tests are implemented. `CONCEPTS_AND_SYNTAX.txt` contains the matching learning notes.
+
+### Architecture at a glance
+
+```text
+src/data/        mock users, chats, messages, and notifications
+       ↓
+src/store/       Zustand stores own shared state and actions
+       ↓
+src/components/  UI reads values with selectors and calls actions
+       ↓
+src/pages/       routes compose pages from components
+       ↓
+src/App.jsx      protected and public route definitions
+```
+
+A user action, such as sending a message, follows this path:
+
+```text
+MessageComposer
+    → useChatStore.sendMessage()
+    → chats and messages arrays update
+    → ConversationList and MessageList re-render
+    → a timer may call receiveMessage()
+    → notification and typing state update
+```
+
+Mock data never imports components. Stores never render UI. Components stay small because shared behavior lives in `src/store/` and reusable helpers live in `src/utils/`.
 
 ---
 
@@ -371,7 +407,7 @@ Class-based dark mode is enabled with:
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-This means adding the `dark` class to the `<html>` element will activate dark mode styles. The theme toggle will be built in a later step.
+This means adding the `dark` class to the `<html>` element will activate dark mode styles. `ThemeController` applies the saved light, dark, or system preference when the app starts and when Settings changes it.
 
 ---
 
@@ -635,11 +671,11 @@ The dashboard, profile, and settings routes are wrapped with it:
 />
 ```
 
-### Current routing limitations
+### Routing notes
 
-- The dashboard layout, conversation list, chat window, message actions, search, contacts, group chats, notifications, profile, and settings are built. The details panel shows conversation information.
-- There is no nested settings route yet; `/profile` and `/settings` are separate top-level pages.
-- Signed-in users can still open `/login` and `/register`. They are not redirected automatically yet.
+- All public, protected, and redirect routes are implemented. The details panel shows conversation information.
+- There is no nested settings route; `/profile` and `/settings` are separate top-level pages.
+- Signed-in users can still open `/login` and `/register`. They are not redirected automatically.
 
 ---
 
@@ -773,7 +809,7 @@ The mock data was checked with a small Node script. The checks confirmed:
 - All message types and statuses are valid.
 - Every media message has an attachment.
 
-### Current data limitations
+### Data limitations
 
 - Data is stored in JavaScript files, not a database.
 - Data resets when the page reloads.
@@ -975,7 +1011,7 @@ If `isAuthenticated` is false, `ProtectedRoute` redirects to `/login`.
 
 ## 15. Dashboard Layout
 
-The dashboard shell is built in Step 9. It provides the responsive columns that the chat panels fill. The conversation list was added in Step 10.
+The dashboard shell provides the responsive columns that the chat panels fill.
 
 ### Files
 
@@ -1108,11 +1144,11 @@ The shell uses:
 
 The middle area uses `min-h-0` and `flex-1` so columns can shrink correctly inside the flex layout.
 
-### Current panel status
+### Panel status
 
-- The conversation list is real and shows the mock conversations.
-- The chat window is real and shows the selected conversation.
-- The message composer sends text messages.
+- The conversation list is interactive and shows the mock conversations.
+- The chat window shows the selected conversation.
+- The message composer sends text messages and one local attachment.
 - The new conversation button opens the contacts dialog.
 - The new group button and the Groups navigation item open group tools.
 - The Contacts navigation item opens the contacts dialog.
@@ -1127,7 +1163,7 @@ The middle area uses `min-h-0` and `flex-1` so columns can shrink correctly insi
 
 ## 16. Conversation List
 
-The left column now shows the real mock conversations from the chat store.
+The left column shows the mock conversations from the chat store.
 
 ### Files
 
@@ -1761,7 +1797,7 @@ Starting the same chat again reuses the one that was created, so duplicate priva
 
 ## 21. Group Chats
 
-Step 15 adds real group conversations on top of the existing chat experience. A group uses the same message list, composer, and conversation list as a private chat, but it also has members, admins, a group avatar, and group tools.
+Group chats build on the existing chat experience. A group uses the same message list, composer, and conversation list as a private chat, but it also has members, admins, a group avatar, and group tools.
 
 ### Files
 
@@ -1933,7 +1969,7 @@ On wide screens, `ConversationDetails` replaces the old placeholder panel. For a
 
 ## 22. Media Sharing
 
-Step 16 adds the media sharing interface. Photos, videos, and documents can be attached to a message, previewed before sending, opened in a larger view, and browsed later from the shared media library.
+The media sharing interface lets you attach photos, videos, and documents to a message, preview them before sending, open them in a larger view, and browse them later from the shared media library.
 
 This is still a frontend-only step. Files are not uploaded anywhere. The browser creates a temporary **blob URL** with `URL.createObjectURL(file)` so the chosen file can be displayed immediately.
 
@@ -2097,7 +2133,7 @@ highlightMessage(item.message.id);
 
 ## 23. Notifications
 
-Step 17 adds a notification centre with a dropdown/flyout, unread counters, tabs, and links back to the related conversation and message. Notifications are stored in their own Zustand store, separate from chats and contacts.
+The notification centre provides a dropdown/flyout, unread counters, tabs, and links back to the related conversation and message. Notifications are stored in their own Zustand store, separate from chats and contacts.
 
 This is still a frontend-only step. Notifications are seeded from mock data and created by simulated replies. They are not saved to a database and reset on reload.
 
@@ -2248,7 +2284,7 @@ Notifications react to normal chat actions:
 
 ## 24. Profile and Settings
 
-Step 18 adds two protected account pages. **Profile** shows the signed-in user, live statistics, and an edit form. **Settings** controls the theme, notification alerts, and privacy preferences.
+Two protected account pages complete the application. **Profile** shows the signed-in user, live statistics, and an edit form. **Settings** controls the theme, notification alerts, and privacy preferences.
 
 Both pages use `AccountLayout`, which keeps the brand, account links, user summary, and sign-out button in one place.
 
@@ -2426,7 +2462,7 @@ The bottom of the settings page has a **Reset settings** button. It restores the
 
 ## 25. Responsive Design
 
-Step 19 makes the app usable on phones, tablets, and desktops. Most screens still use one set of components; Tailwind breakpoints change the layout instead of duplicating pages.
+The app is usable on phones, tablets, and desktops. Most screens use one set of components; Tailwind breakpoints change the layout instead of duplicating pages.
 
 ### Breakpoints used
 
@@ -2440,9 +2476,7 @@ Step 19 makes the app usable on phones, tablets, and desktops. Most screens stil
 
 ### Mobile chat switching
 
-Before Step 19, the phone layout only showed the conversation list because the chat column used `hidden md:flex`. Selecting a chat changed the store, but the chat stayed hidden.
-
-`DashboardLayout` now reads the active conversation and switches the two panels:
+On phones, the conversation list and chat window share one screen. Because the chat column uses `hidden md:flex`, selecting a chat alone would not reveal it, so `DashboardLayout` also reads the active conversation and switches the two panels:
 
 ```jsx
 const activeChatId = useChatStore((state) => state.activeChatId);
@@ -2578,7 +2612,7 @@ The header also uses smaller horizontal padding below `sm`. The conversation nam
 
 ## 26. Testing
 
-Step 20 checks the frontend at two levels: fast store and utility tests that run in Node, and browser end-to-end tests that exercise real user flows in Chromium.
+The tests check the frontend at two levels: fast store and utility tests that run in Node, and browser end-to-end tests that exercise real user flows in Chromium.
 
 ### Test commands
 
@@ -2684,8 +2718,10 @@ All **42** browser tests pass: 36 desktop tests and 6 mobile/tablet tests.
 | 18 | Implement profile and settings | ✅ Complete |
 | 19 | Implement responsive design | ✅ Complete |
 | 20 | Test all frontend features | ✅ Complete |
-| 21 | Complete README.md | ⏳ Pending |
+| 21 | Complete README.md | ✅ Complete |
 | 22 | Complete CONCEPTS_AND_SYNTAX.txt | ⏳ Pending |
+
+The frontend implementation and README are complete. Step 22 is the final documentation pass over `CONCEPTS_AND_SYNTAX.txt`.
 
 ---
 
@@ -2720,14 +2756,14 @@ All **42** browser tests pass: 36 desktop tests and 6 mobile/tablet tests.
 - Mock timestamps are generated when the app loads, so they are relative to the current time and are not permanent.
 - Real-time behavior is simulated with typing indicators, read receipts, and automatic mock replies.
 - The simulated reply is always a short canned response and is not generated by another person.
-- There is no upload API. Local blob previews are the current stand-in for real file uploads.
+- The production build emits a chunk-size warning for the main JavaScript bundle (about 541 KB minified). Large dialogs and the emoji picker are lazy-loaded, but further route-level code splitting is still possible.
 - Data will not persist across devices or users.
 
 ---
 
 ## 29. Future Backend Integration Plan
 
-The frontend is being prepared for a future backend using:
+The frontend is prepared for a future backend using:
 
 - Node.js
 - Express.js
@@ -2737,8 +2773,85 @@ The frontend is being prepared for a future backend using:
 
 Mock functions will be replaced with Axios API calls, and simulated real-time events will be replaced with Socket.IO events.
 
+### Suggested data model
+
+| Collection | Main fields |
+|---|---|
+| Users | `name`, `username`, `email`, `passwordHash`, `avatar`, `about`, `online`, `lastSeen` |
+| Chats | `type` (`private` or `group`), `name`, `about`, `avatar`, `participantIds`, `adminIds`, `pinned`, `muted` |
+| Messages | `chatId`, `senderId`, `text`, `type`, `attachment`, `replyToId`, `reactions`, `status`, `createdAt`, `edited` |
+| Notifications | `type`, `title`, `body`, `actorId`, `chatId`, `messageId`, `read`, `createdAt` |
+
+### Suggested REST endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `POST` | `/api/auth/login` | Sign in and return a JWT and user profile. |
+| `POST` | `/api/auth/register` | Create a real account. |
+| `GET` | `/api/auth/me` | Restore the signed-in session. |
+| `PATCH` | `/api/users/me` | Update the profile. |
+| `GET` | `/api/chats` | Load the conversation list. |
+| `POST` | `/api/chats/private` | Find or create a private chat. |
+| `POST` | `/api/chats/group` | Create a group. |
+| `PATCH` | `/api/chats/:chatId` | Update members, admins, pin, or mute state. |
+| `GET` | `/api/chats/:chatId/messages` | Load message history with pagination. |
+| `POST` | `/api/chats/:chatId/messages` | Send a message. |
+| `PATCH` | `/api/messages/:messageId` | Edit a message. |
+| `DELETE` | `/api/messages/:messageId` | Delete a message. |
+| `POST` | `/api/messages/:messageId/reactions` | Add or remove a reaction. |
+| `GET` | `/api/notifications` | Load notifications. |
+| `PATCH` | `/api/notifications/:id/read` | Mark one notification as read. |
+| `POST` | `/api/uploads` | Upload an attachment and return its URL. |
+
+### Suggested Socket.IO events
+
+| Event | Direction | Purpose |
+|---|---|---|
+| `message:new` | Server → client | Add a message to the open chat or another conversation. |
+| `message:updated` | Server → client | Apply an edit or reaction change. |
+| `message:deleted` | Server → client | Remove a deleted message. |
+| `typing:start` / `typing:stop` | Both | Show and clear the typing indicator. |
+| `presence:update` | Server → client | Update online and last-seen state. |
+| `notification:new` | Server → client | Add a notification and unread count. |
+| `chat:created` | Server → client | Add a new private chat or group to the list. |
+
+### Migration checklist
+
+1. Create the Express server, MongoDB models, and JWT middleware.
+2. Add an Axios client and replace the simulated auth store actions.
+3. Load users, chats, messages, and notifications from the API.
+4. Move send, edit, delete, forward, reaction, contact, and group actions to API calls.
+5. Replace simulated replies and timers with Socket.IO events.
+6. Replace local blob previews with real uploads and stored attachment URLs.
+7. Add server-side validation, authorization checks, rate limits, and error handling.
+8. Point the existing Playwright suite at the full stack and add API tests.
+
+The component structure, Zustand selectors, Tailwind layouts, and most UI behavior can stay the same. The stores become the place where API responses and socket events meet the existing components.
+
 ---
 
-## 30. License
+## 30. Project Documentation
+
+| File or folder | Purpose |
+|---|---|
+| `README.md` | Setup, feature guides, architecture, testing, limitations, and backend plan. |
+| `CONCEPTS_AND_SYNTAX.txt` | Beginner-friendly revision notes for the React, JavaScript, Zustand, routing, styling, and testing concepts used in the project. |
+| `tests/` | Node store and utility tests plus the shared browser-global helpers. |
+| `/tmp/opencode/pulsechat-e2e` | Temporary Playwright suite used for Step 20 verification. It is outside the project and is not a project dependency. |
+
+### Suggested reading order
+
+1. Sections 1–9 to install and run the app.
+2. Sections 10–15 for components, routing, mock data, and stores.
+3. Sections 16–25 for each feature and its responsive behavior.
+4. Section 26 for the testing approach and results.
+5. Sections 27–29 for status, limitations, and the backend plan.
+6. `CONCEPTS_AND_SYNTAX.txt` for the syntax and concept revision guide.
+
+The README is the source of truth for setup and feature behavior. `CONCEPTS_AND_SYNTAX.txt` explains how the code works and is finalized in Step 22.
+
+---
+
+## 31. License
 
 This project is for learning and development purposes.

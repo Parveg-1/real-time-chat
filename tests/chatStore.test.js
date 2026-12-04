@@ -162,7 +162,7 @@ test("startChatWithUser creates and selects a new private chat", () => {
   const chat = useChatStore.getState().startChatWithUser("user-9", "user-1");
 
   assert.ok(chat.id.startsWith("chat-local-"));
-  assert.equal(chat.name, "Priya Patel");
+  assert.equal(chat.name, "Jeff Bezos");
   assert.deepEqual(chat.participantIds, ["user-1", "user-9"]);
   assert.equal(useChatStore.getState().chats[0].id, chat.id);
   assert.equal(useChatStore.getState().activeChatId, chat.id);
@@ -354,7 +354,7 @@ test("receiveMessage in another chat adds unread counts and a notification", () 
   const notifications = useNotificationStore.getState().notifications;
   assert.equal(notifications.length, beforeNotifications + 1);
   assert.ok(notifications[0].id.startsWith("notif-local-"));
-  assert.equal(notifications[0].title, "Daniel Lee");
+  assert.equal(notifications[0].title, "Narendra Modi");
   assert.equal(notifications[0].body, "A new reply");
   assert.equal(notifications[0].chatId, "chat-1");
   assert.equal(notifications[0].messageId, message.id);

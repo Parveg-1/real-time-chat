@@ -18,6 +18,7 @@ function DashboardLayout({
   conversationList,
   chatWindow,
   detailsPanel,
+  statusContent = null,
   onOpenContacts,
   onOpenGroups,
   onOpenMedia,
@@ -25,6 +26,9 @@ function DashboardLayout({
 }) {
   // Controls the slide-over navigation on small screens.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Status uses this same shell so the sidebar and dialogs keep working.
+  const isStatusView = Boolean(statusContent);
 
   // On mobile, an open conversation takes over the screen. On wider
   // screens both columns stay visible, so this only affects small viewports.
@@ -57,7 +61,7 @@ function DashboardLayout({
             conversation is open, because the chat header becomes the top bar. */}
         <header
           className={`h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden ${
-            activeChatId ? "hidden md:flex" : "flex"
+            isStatusView || !activeChatId ? "flex" : "hidden md:flex"
           }`}
         >
           <button
@@ -97,33 +101,37 @@ function DashboardLayout({
           </button>
         </header>
 
-        {/* Columns */}
-        <div className="flex min-h-0 flex-1">
-          {/* Column 1: conversation list.
-              On phones it is hidden while a conversation is open. */}
-          <section
-            className={`w-full shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex md:w-80 lg:w-96 ${
-              activeChatId ? "hidden" : "flex"
-            }`}
-          >
-            {conversationList}
-          </section>
+        {/* Columns or the full-width status page */}
+        {isStatusView ? (
+          <div className="min-h-0 flex-1 overflow-hidden">{statusContent}</div>
+        ) : (
+          <div className="flex min-h-0 flex-1">
+            {/* Column 1: conversation list.
+                On phones it is hidden while a conversation is open. */}
+            <section
+              className={`w-full shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex md:w-80 lg:w-96 ${
+                activeChatId ? "hidden" : "flex"
+              }`}
+            >
+              {conversationList}
+            </section>
 
-          {/* Column 2: chat window.
-              On phones it only appears after a conversation is selected. */}
-          <section
-            className={`min-w-0 flex-1 flex-col bg-slate-50 dark:bg-slate-950 md:flex ${
-              activeChatId ? "flex" : "hidden"
-            }`}
-          >
-            {chatWindow}
-          </section>
+            {/* Column 2: chat window.
+                On phones it only appears after a conversation is selected. */}
+            <section
+              className={`min-w-0 flex-1 flex-col bg-slate-50 dark:bg-slate-950 md:flex ${
+                activeChatId ? "flex" : "hidden"
+              }`}
+            >
+              {chatWindow}
+            </section>
 
-          {/* Column 3: conversation details */}
-          <aside className="hidden w-80 shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 xl:flex">
-            {detailsPanel}
-          </aside>
-        </div>
+            {/* Column 3: conversation details */}
+            <aside className="hidden w-80 shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 xl:flex">
+              {detailsPanel}
+            </aside>
+          </div>
+        )}
       </div>
 
       {/* Mobile navigation drawer */}

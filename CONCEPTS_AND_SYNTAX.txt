@@ -4519,9 +4519,56 @@ Where used:
 /tmp/opencode/pulsechat-e2e/tests/profile-settings.spec.js
 
 ==================================================
+111. Documenting a Project with README and Markdown
+==================================================
+
+Purpose:
+Explain the finished project to a new reader without making them read
+the source code first.
+
+Project example (README.md):
+
+   ## Contents
+
+   - [1. Project Introduction](#1-project-introduction)
+   - [2. Project Objectives](#2-project-objectives)
+
+   ## 1. Project Introduction
+
+   This project is the frontend of a real-time chat application.
+
+Project example (README.md):
+
+   | Item | Value |
+   |---|---|
+   | Demo email | `demo@chat.com` |
+   | Demo password | `123456` |
+
+Explanation:
+- A README answers the first questions a reader has: what is this,
+  how do I run it, and what works?
+- Headings are the page outline, so keeping them numbered makes long
+  documents easy to reference.
+- A table of contents is a list of links. The text after # is the
+  heading in lowercase with spaces replaced by hyphens, so
+  "## 1. Project Introduction" becomes
+  "#1-project-introduction".
+- Tables suit short facts such as commands, ports, and demo
+  credentials. Prose suits explanations and limitations.
+- Fenced code blocks marked as bash, jsx, or text get syntax
+  highlighting and stay copyable.
+- Documenting limitations and the backend plan is as useful as
+  documenting features, because it tells the next developer what is
+  intentionally unfinished.
+
+Where used:
+README.md
+CONCEPTS_AND_SYNTAX.txt
+
+==================================================
 Note
 ==================================================
 
-This file is being built step by step. More React, JavaScript,
-Zustand, and routing concepts will be added as they appear in the
-project. The complete revision guide will be finished in Step 22.
+This file covers the React, JavaScript, Zustand, routing, styling,
+testing, and documentation concepts used in the project. Follow the
+README's suggested reading order to study it alongside the code.

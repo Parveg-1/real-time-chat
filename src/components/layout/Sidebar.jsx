@@ -1,5 +1,5 @@
 
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
   CircleDot,
@@ -21,8 +21,8 @@ import { useStatusStore } from "../../store/statusStore";
 
 // Main navigation items.
 const navItems = [
-  { id: "chats", label: "Chats", icon: MessageCircle, active: true },
-  { id: "status", label: "Status", icon: CircleDot },
+  { id: "chats", label: "Chats", icon: MessageCircle, path: "/dashboard" },
+  { id: "status", label: "Status", icon: CircleDot, path: "/status" },
   { id: "contacts", label: "Contacts", icon: Users },
   { id: "groups", label: "Groups", icon: UsersRound },
   { id: "media", label: "Media", icon: Image },
@@ -40,6 +40,7 @@ function Sidebar({
   onOpenNotifications,
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Read the signed-in user and logout action from the auth store.
   const user = useAuthStore((state) => state.user);
@@ -55,11 +56,9 @@ function Sidebar({
     (state) => state.showOnlineStatus
   );
 
-  // Count unviewed statuses from other users.
-  const unreadStatuses = useStatusStore((state) =>
-    state.statuses.filter(
-      (status) => !status.viewed && status.userId !== user?.id
-    ).length
+  // Count unviewed, unexpired statuses from other users.
+  const unreadStatuses = useStatusStore(
+    (state) => state.getUnseenStatuses().length
   );
 
   // Open an account page.
@@ -115,12 +114,16 @@ function Sidebar({
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-4">
         {navItems.map((item) => {
           const Icon = item.icon;
+          const isActive = item.path
+            ? location.pathname === item.path
+            : false;
 
           return (
             <button
               key={item.id}
               type="button"
               title={expanded ? undefined : item.label}
+              aria-current={isActive ? "page" : undefined}
               aria-label={
                 item.id === "notifications" && unreadNotifications > 0
                   ? `${item.label}, ${unreadNotifications} unread`
@@ -129,6 +132,12 @@ function Sidebar({
                     : item.label
               }
               onClick={() => {
+                if (item.path) {
+                  onNavigate?.();
+                  navigate(item.path);
+                  return;
+                }
+
                 if (item.id === "contacts") {
                   onOpenContacts?.();
                   onNavigate?.();
@@ -153,23 +162,12 @@ function Sidebar({
                   return;
                 }
 
-                // Status is currently display-only.
-                if (item.id === "status") {
-                  onNavigate?.();
-                  return;
-                }
-
-                if (item.active) {
-                  onNavigate?.();
-                  return;
-                }
-
                 onNavigate?.();
               }}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 expanded ? "" : "justify-center"
               } ${
-                item.active
+                isActive
                   ? "bg-indigo-600 text-white shadow-lg shadow-indigo-950/40"
                   : "text-slate-300 hover:bg-white/10 hover:text-white"
               }`}

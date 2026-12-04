@@ -1,296 +1,279 @@
+import { useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
+import { CircleDot, Clock3, Eye, Plus } from "lucide-react";
 
-import { useState } from "react";
-import { Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
-
-import Avatar from "../components/common/Avatar";
-import { users, CURRENT_USER_ID } from "../data/users.js";
+import Button from "../components/common/Button";
+import Modal from "../components/common/Modal";
+import CreateStatusModal from "../components/status/CreateStatusModal";
+import MyStatusCard from "../components/status/MyStatusCard";
+import StatusUpdateRow from "../components/status/StatusUpdateRow";
+import StatusViewer from "../components/status/StatusViewer";
+import { CURRENT_USER_ID, users } from "../data/users.js";
+import { useAuthStore } from "../store/authStore";
 import { useStatusStore } from "../store/statusStore";
+import {
+  getStatusKind,
+  getStatusPreviewText,
+  groupStatusesByUser,
+  hasStatusBeenViewed,
+  isStatusActive,
+  sortGroupsByLatest,
+  splitStatusGroups,
+} from "../utils/statusUtils";
 
-// Format status time.
-function getStatusTime(createdAt) {
-  const minutes = Math.floor(
-    (Date.now() - new Date(createdAt).getTime()) / 60000
+// A heading, empty state, and list of grouped status updates.
+function StatusSection({
+  title,
+  description,
+  groups,
+  currentUserId,
+  onOpen,
+  emptyMessage,
+  EmptyIcon,
+}) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            {description}
+          </p>
+        </div>
+
+        {groups.length > 0 && (
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-slate-100 px-1.5 text-[10px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            {groups.length}
+          </span>
+        )}
+      </div>
+
+      {groups.length === 0 ? (
+        <div className="flex flex-col items-center px-4 py-8 text-center">
+          <span className="mb-2 grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+            <EmptyIcon size={19} />
+          </span>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {emptyMessage}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-0.5 p-2">
+          {groups.map((group) => (
+            <StatusUpdateRow
+              key={group.user.id}
+              user={group.user}
+              statuses={group.statuses}
+              currentUserId={currentUserId}
+              onOpen={() => onOpen(group.user.id)}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
-
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} minutes ago`;
-
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hours ago`;
-
-  return `${Math.floor(hours / 24)} days ago`;
 }
 
+// The Status dashboard: My status, unseen updates, viewed updates, and viewer.
 function StatusPage() {
+  const authUser = useAuthStore((state) => state.user);
   const statuses = useStatusStore((state) => state.statuses);
-  const addStatus = useStatusStore((state) => state.addStatus);
-  const markAsViewed = useStatusStore((state) => state.markAsViewed);
-
-  const [selectedStatus, setSelectedStatus] = useState(null);
-
-  // Find the user who created a status.
-  function getStatusUser(status) {
-    return users.find((user) => user.id === status.userId);
-  }
-
-  // Group statuses by user.
-  const groupedStatuses = users
-    .map((user) => ({
-      user,
-      statuses: statuses.filter(
-        (status) => status.userId === user.id
-      ),
-    }))
-    .filter((group) => group.statuses.length > 0);
-
-  const myStatuses = statuses.filter(
-    (status) => status.userId === CURRENT_USER_ID
+  const deleteStatus = useStatusStore((state) => state.deleteStatus);
+  const removeExpiredStatuses = useStatusStore(
+    (state) => state.removeExpiredStatuses
   );
 
-  // Open a status.
-  function openStatus(status) {
-    setSelectedStatus(status);
-    markAsViewed(status.id);
+  const currentUserId = authUser?.id || CURRENT_USER_ID;
+  const currentUser =
+    users.find((user) => user.id === currentUserId) ||
+    users.find((user) => user.id === CURRENT_USER_ID);
+
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [viewer, setViewer] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+
+  // Expire old statuses on load and once a minute while this page is open.
+  useEffect(() => {
+    removeExpiredStatuses();
+
+    const intervalId = setInterval(removeExpiredStatuses, 60 * 1000);
+
+    return () => clearInterval(intervalId);
+  }, [removeExpiredStatuses]);
+
+  const activeStatuses = useMemo(
+    () => statuses.filter((status) => isStatusActive(status)),
+    [statuses]
+  );
+
+  const allGroups = useMemo(
+    () => sortGroupsByLatest(groupStatusesByUser(activeStatuses, users)),
+    [activeStatuses]
+  );
+
+  const myGroup = useMemo(
+    () => allGroups.find((group) => group.user.id === currentUserId),
+    [allGroups, currentUserId]
+  );
+
+  const contactGroups = useMemo(
+    () => allGroups.filter((group) => group.user.id !== currentUserId),
+    [allGroups, currentUserId]
+  );
+
+  const { recent, viewed } = useMemo(
+    () => splitStatusGroups(allGroups, currentUserId),
+    [allGroups, currentUserId]
+  );
+
+  // Open the viewer at a specific group. For contact updates, start at the
+  // first unseen status so the green ring opens where the user left off.
+  function openViewer(groups, userId, startStatusId) {
+    const groupIndex = groups.findIndex((group) => group.user.id === userId);
+
+    if (groupIndex < 0) return;
+
+    const groupStatuses = groups[groupIndex].statuses;
+    let statusIndex = startStatusId
+      ? groupStatuses.findIndex((status) => status.id === startStatusId)
+      : groupStatuses.findIndex(
+          (status) => !hasStatusBeenViewed(status, currentUserId)
+        );
+
+    if (statusIndex < 0) statusIndex = 0;
+
+    setViewer({ groups, groupIndex, statusIndex });
   }
 
-  // Add a sample text status.
-  function handleAddStatus() {
-    const content = window.prompt("Write your status:");
-
-    if (!content?.trim()) return;
-
-    addStatus({
-      type: "text",
-      content,
-      background: "#4f46e5",
-    });
+  function openMyStatus(status) {
+    if (!myGroup) return;
+    openViewer([myGroup], currentUserId, status?.id);
   }
 
-  // Move between statuses of the same user.
-  function changeStatus(direction) {
-    if (!selectedStatus) return;
+  function handleDelete() {
+    if (!deleteTarget) return;
 
-    const userStatuses = statuses.filter(
-      (status) => status.userId === selectedStatus.userId
-    );
-
-    const currentIndex = userStatuses.findIndex(
-      (status) => status.id === selectedStatus.id
-    );
-
-    const nextIndex = currentIndex + direction;
-
-    if (nextIndex >= 0 && nextIndex < userStatuses.length) {
-      openStatus(userStatuses[nextIndex]);
+    if (deleteStatus(deleteTarget.id)) {
+      toast.success("Status deleted.");
     } else {
-      setSelectedStatus(null);
+      toast.error("This status could not be deleted.");
     }
+
+    setDeleteTarget(null);
   }
 
   return (
-    <div className="flex h-full flex-col bg-slate-50">
+    <div className="flex h-full min-h-0 flex-col bg-slate-50 dark:bg-slate-950">
       {/* Page header */}
-      <div className="border-b bg-white px-6 py-4">
-        <h1 className="text-xl font-bold text-slate-800">Status</h1>
-        <p className="text-sm text-slate-500">
-          Share updates with your contacts
-        </p>
-      </div>
-
-      <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-6">
-        {/* My status */}
-        <div className="mb-6 rounded-xl bg-white p-4 shadow-sm">
-          <h2 className="mb-4 font-semibold text-slate-800">
-            My Status
-          </h2>
-
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <Avatar
-                src={users.find((user) => user.id === CURRENT_USER_ID)?.avatar}
-                name={users.find((user) => user.id === CURRENT_USER_ID)?.name}
-                size="lg"
-              />
-
-              <button
-                type="button"
-                onClick={handleAddStatus}
-                aria-label="Add status"
-                className="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-green-500 p-1 text-white"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-
-            <div className="flex-1">
-              <p className="font-medium text-slate-800">
-                {users.find((user) => user.id === CURRENT_USER_ID)?.name || "You"}
-              </p>
-
-              <p className="text-sm text-slate-500">
-                {myStatuses.length
-                  ? `${myStatuses.length} status update(s)`
-                  : "No status updates"}
+      <div className="shrink-0 border-b border-slate-200 bg-white px-4 py-4 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <CircleDot size={21} />
+            </span>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+                Status
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+                Share updates with your contacts
               </p>
             </div>
-
-            {myStatuses.length > 0 && (
-              <button
-                type="button"
-                onClick={() => openStatus(myStatuses[0])}
-                className="text-sm font-medium text-indigo-600"
-              >
-                View
-              </button>
-            )}
           </div>
-        </div>
 
-        {/* Recent updates */}
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <h2 className="mb-4 font-semibold text-slate-800">
-            Recent Updates
-          </h2>
-
-          {groupedStatuses.filter(
-            (group) => group.user.id !== CURRENT_USER_ID
-          ).length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-500">
-              No status updates from your contacts yet.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {groupedStatuses
-                .filter((group) => group.user.id !== CURRENT_USER_ID)
-                .map(({ user, statuses: userStatuses }) => {
-                  const hasUnseen = userStatuses.some(
-                    (status) => !status.viewed
-                  );
-
-                  const latestStatus =
-                    userStatuses[userStatuses.length - 1];
-
-                  return (
-                    <button
-                      key={user.id}
-                      type="button"
-                      onClick={() => openStatus(latestStatus)}
-                      className="flex w-full items-center gap-4 rounded-lg p-2 text-left transition hover:bg-slate-50"
-                    >
-                      <div
-                        className={`rounded-full p-[3px] ${
-                          hasUnseen
-                            ? "bg-green-500"
-                            : "bg-slate-300"
-                        }`}
-                      >
-                        <div className="rounded-full border-2 border-white">
-                          <Avatar
-                            src={user.avatar}
-                            name={user.name}
-                            size="lg"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-slate-800">
-                          {user.name}
-                        </p>
-
-                        <p className="text-sm text-slate-500">
-                          {getStatusTime(latestStatus.createdAt)}
-                        </p>
-                      </div>
-
-                      <span className="text-xs text-slate-400">
-                        {userStatuses.length} update(s)
-                      </span>
-                    </button>
-                  );
-                })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Status viewer */}
-      {selectedStatus && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4">
-          <div
-            className="relative flex h-[80vh] w-full max-w-md flex-col justify-between overflow-hidden rounded-2xl p-6 text-white"
-            style={{
-              backgroundColor: selectedStatus.background || "#4f46e5",
-            }}
+          <Button
+            size="sm"
+            onClick={() => setComposerOpen(true)}
+            aria-label="Add status"
+            className="shrink-0"
           >
-            {/* Progress bars */}
-            <div className="absolute left-4 right-4 top-3 h-1 rounded bg-white/30">
-              <div className="h-full w-full rounded bg-white" />
-            </div>
-
-            {/* Viewer header */}
-            <div className="mt-4 flex items-center gap-3">
-              {(() => {
-                const user = getStatusUser(selectedStatus);
-
-                return (
-                  <>
-                    <Avatar
-                      src={user?.avatar}
-                      name={user?.name}
-                      size="sm"
-                    />
-                    <div className="flex-1">
-                      <p className="font-semibold">
-                        {user?.name || "Unknown user"}
-                      </p>
-                      <p className="text-xs text-white/70">
-                        {getStatusTime(selectedStatus.createdAt)}
-                      </p>
-                    </div>
-                  </>
-                );
-              })()}
-
-              <button
-                type="button"
-                onClick={() => setSelectedStatus(null)}
-                aria-label="Close status"
-              >
-                <X size={24} />
-              </button>
-            </div>
-
-            {/* Status content */}
-            <div className="flex flex-1 items-center justify-center px-4 text-center">
-              <p className="break-words text-3xl font-semibold">
-                {selectedStatus.content}
-              </p>
-            </div>
-
-            {/* Previous / next buttons */}
-            <div className="flex justify-between">
-              <button
-                type="button"
-                onClick={() => changeStatus(-1)}
-                className="rounded-full bg-white/20 p-3"
-                aria-label="Previous status"
-              >
-                <ChevronLeft />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => changeStatus(1)}
-                className="rounded-full bg-white/20 p-3"
-                aria-label="Next status"
-              >
-                <ChevronRight />
-              </button>
-            </div>
-          </div>
+            <Plus size={16} />
+            <span className="hidden sm:inline">Add status</span>
+          </Button>
         </div>
+      </div>
+
+      {/* Dashboard content */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
+          <MyStatusCard
+            currentUser={authUser || currentUser}
+            statuses={myGroup?.statuses || []}
+            onAdd={() => setComposerOpen(true)}
+            onView={openMyStatus}
+            onDelete={setDeleteTarget}
+          />
+
+          <StatusSection
+            title="Recent updates"
+            description="Unseen updates from your contacts"
+            groups={recent}
+            currentUserId={currentUserId}
+            onOpen={(userId) => openViewer(contactGroups, userId)}
+            emptyMessage="You are all caught up. New contact updates will appear here."
+            EmptyIcon={Clock3}
+          />
+
+          <StatusSection
+            title="Viewed updates"
+            description="Updates you have already watched"
+            groups={viewed}
+            currentUserId={currentUserId}
+            onOpen={(userId) => openViewer(contactGroups, userId)}
+            emptyMessage="Updates you view will appear here."
+            EmptyIcon={Eye}
+          />
+        </div>
+      </div>
+
+      {composerOpen && (
+        <CreateStatusModal onClose={() => setComposerOpen(false)} />
       )}
+
+      {viewer && (
+        <StatusViewer
+          groups={viewer.groups}
+          initialGroupIndex={viewer.groupIndex}
+          initialStatusIndex={viewer.statusIndex}
+          onClose={() => setViewer(null)}
+        />
+      )}
+
+      <Modal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Delete status?"
+        size="sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancel
+            </Button>
+            <Button variant="danger" size="sm" onClick={handleDelete}>
+              Delete
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600 dark:text-slate-300">
+          This update will be removed from your status list immediately.
+        </p>
+
+        {deleteTarget && (
+          <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+            <span className="mb-0.5 block text-xs font-medium text-slate-400">
+              {getStatusKind(deleteTarget)} status
+            </span>
+            {getStatusPreviewText(deleteTarget)}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

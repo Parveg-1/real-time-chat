@@ -19,7 +19,7 @@ export const notifications = [
   {
     id: "notif-1",
     type: "message",
-    title: "Daniel Lee",
+    title: "Narendra Modi",
     body: "The new layout looks great!",
     actorId: "user-2",
     chatId: "chat-1",
@@ -30,8 +30,8 @@ export const notifications = [
   {
     id: "notif-2",
     type: "group",
-    title: "Design Team",
-    body: "Mia Chen: I will share the final screens after lunch.",
+    title: "Civic Design Team",
+    body: "Rahul Gandhi: I will share the final draft after lunch.",
     actorId: "user-3",
     chatId: "chat-3",
     messageId: "msg-19",
@@ -41,7 +41,7 @@ export const notifications = [
   {
     id: "notif-3",
     type: "media",
-    title: "Omar Ali",
+    title: "Donald Trump",
     body: "Shared a video walkthrough: walkthrough.mp4",
     actorId: "user-4",
     chatId: "chat-4",
@@ -52,7 +52,7 @@ export const notifications = [
   {
     id: "notif-4",
     type: "message",
-    title: "Emma Wilson",
+    title: "Sundar Pichai",
     body: "Can't wait to see it. Let me know if you need feedback.",
     actorId: "user-7",
     chatId: "chat-8",
@@ -64,7 +64,7 @@ export const notifications = [
     id: "notif-5",
     type: "contact",
     title: "New contact",
-    body: "Priya Patel is now on PulseChat.",
+    body: "Jeff Bezos is now on PulseChat.",
     actorId: "user-9",
     chatId: null,
     messageId: null,
