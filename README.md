@@ -5,6 +5,11 @@ A modern, responsive chat application frontend built with React, Vite, Tailwind 
 > **Scope:** Frontend only. No backend, database, JWT, or Socket.IO connection is implemented yet.
 > Mock data and simulated real-time behavior are used so the interface can be explored and tested.
 
+<div align="center">
+  <img src="https://raw.githubusercontent.com/Parveg-1/real-time-chat/main/fig%201.png" width="48%" />
+  <img src="https://raw.githubusercontent.com/Parveg-1/real-time-chat/main/fig%202.png" width="48%" />
+</div>
+
 ## At a Glance
 
 | Item | Value |
