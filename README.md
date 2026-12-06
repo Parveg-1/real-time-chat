@@ -5,6 +5,15 @@ A modern, responsive chat application frontend built with React, Vite, Tailwind 
 > **Scope:** Frontend only. No backend, database, JWT, or Socket.IO connection is implemented yet.
 > Mock data and simulated real-time behavior are used so the interface can be explored and tested.
 
+## 🎨 Figma Design & Prototype
+
+Explore the PulseChat UI/UX design and interactive prototype.
+
+| Resource | Link |
+|---|---|
+| 🎨 Figma Design | [View Design](https://www.figma.com/design/0l1DJnlzbYtF9jYU5Cas7X/PulseChat-%E2%80%94-Premium-Messaging-UI-UX?node-id=1-4&p=f) |
+| 🚀 Interactive Prototype | [View Prototype](https://www.figma.com/proto/0l1DJnlzbYtF9jYU5Cas7X/PulseChat-%E2%80%94-Premium-Messaging-UI-UX?node-id=57-2&t=t3rzxS4Yukp4SoGA-1) |
+
 <div align="center">
   <img src="https://raw.githubusercontent.com/Parveg-1/real-time-chat/main/fig%201.png" width="48%" />
   <img src="https://raw.githubusercontent.com/Parveg-1/real-time-chat/main/fig%202.png" width="48%" />
