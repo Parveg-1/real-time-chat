@@ -130,7 +130,6 @@ The interface uses mock data and simulated replies. Real accounts, uploads, and 
 | Axios | Installed for the future API layer; no request is made yet. |
 | Node test runner | Store and utility tests (`node --test`). |
 | oxlint | Fast JavaScript linting. |
-| Playwright | Temporary external end-to-end browser suite. |
 
 No TypeScript and no Redux are used.
 
@@ -318,12 +317,6 @@ real-time-chat-app/
 │   ├── App.jsx                 # Application route definitions
 │   └── main.jsx                # React entry point, BrowserRouter, and Toaster
 │
-├── tests/
-│   ├── setup.js                # Fake browser globals for Node tests
-│   ├── utils.test.js           # Utility function tests
-│   ├── stores.test.js          # Auth, contact, notification, and settings tests
-│   └── chatStore.test.js       # Chat, group, message, and reaction tests
-│
 ├── .gitignore
 ├── .oxlintrc.json
 ├── CONCEPTS_AND_SYNTAX.txt
@@ -353,7 +346,7 @@ real-time-chat-app/
 | `src/data/` | Mock data kept separate from UI components. |
 | `src/services/` | Empty placeholder for future API and backend connection code. |
 | `src/utils/` | Small helper functions used by multiple files. |
-| `tests/` | Node test helpers and store/utility test files. |
+
 
 All frontend features, responsive behavior, and automated tests are implemented. `CONCEPTS_AND_SYNTAX.txt` contains the matching learning notes.
 
