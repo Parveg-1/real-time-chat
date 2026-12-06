@@ -16,7 +16,6 @@ A modern, responsive chat application frontend built with React, Vite, Tailwind 
 | Main routes | `/login`, `/register`, `/dashboard`, `/profile`, `/settings` |
 | State management | Zustand |
 | Styling | Tailwind CSS v4 with class-based dark mode |
-| Automated tests | 56 Node store/utility tests + 42 Playwright browser tests |
 | Build tool | Vite |
 
 ## Contents
