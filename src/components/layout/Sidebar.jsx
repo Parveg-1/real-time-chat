@@ -7,6 +7,7 @@ import {
   LogOut,
   MessageCircle,
   Settings,
+  Sparkles,
   UserRound,
   Users,
   UsersRound,
@@ -23,6 +24,12 @@ import { useStatusStore } from "../../store/statusStore";
 const navItems = [
   { id: "chats", label: "Chats", icon: MessageCircle, path: "/dashboard" },
   { id: "status", label: "Status", icon: CircleDot, path: "/status" },
+  {
+    id: "assistant",
+    label: "AI Assistant",
+    icon: Sparkles,
+    path: "/assistant",
+  },
   { id: "contacts", label: "Contacts", icon: Users },
   { id: "groups", label: "Groups", icon: UsersRound },
   { id: "media", label: "Media", icon: Image },

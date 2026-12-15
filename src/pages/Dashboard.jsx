@@ -9,6 +9,9 @@ import DashboardLayout from "../components/layout/DashboardLayout";
 // The status dashboard is only loaded when that page is opened.
 const StatusPage = lazy(() => import("./StatusPage"));
 
+// The Pulse AI assistant follows the same lazy-loading pattern.
+const AssistantPage = lazy(() => import("./AssistantPage"));
+
 // Large dialogs are loaded only when they are first opened.
 const ContactsModal = lazy(
   () => import("../components/contacts/ContactsModal")
@@ -29,7 +32,8 @@ const NotificationsPanel = lazy(
 
 // The Dashboard is the main application page.
 // It composes the conversation list, chat window, details panel, and dialogs.
-// Passing view="status" keeps the same shell while showing the Status page.
+// Passing view="status" or view="assistant" keeps the same shell while
+// showing the Status page or Pulse AI.
 function Dashboard({ view = "chats" }) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -39,6 +43,7 @@ function Dashboard({ view = "chats" }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const isStatusView = view === "status";
+  const isAssistantView = view === "assistant";
 
   function openContacts() {
     setContactsOpen(true);
@@ -88,6 +93,19 @@ function Dashboard({ view = "chats" }) {
               }
             >
               <StatusPage />
+            </Suspense>
+          ) : null
+        }
+        assistantContent={
+          isAssistantView ? (
+            <Suspense
+              fallback={
+                <div className="grid h-full place-items-center bg-slate-50 dark:bg-slate-950">
+                  <Loader text="Loading Pulse AI…" />
+                </div>
+              }
+            >
+              <AssistantPage />
             </Suspense>
           ) : null
         }

@@ -3,50 +3,45 @@ import { persist } from "zustand/middleware";
 
 import { currentUser } from "../data/users.js";
 
-// The demo account is the only account that can sign in during the
-// frontend-only phase. Registration is still simulated and does not
-// create a permanent account yet.
-export const DEMO_ACCOUNT = {
-  email: "demo@chat.com",
-  password: "123456",
-};
+// Builds the signed-in demo user for an email-verified session.
+// We keep the existing demo profile so the rest of the app (chats, statuses,
+// profile) continues to work with the same user id.
+function buildVerifiedUser(email) {
+  const normalizedEmail = email.trim().toLowerCase();
+  const localPart = normalizedEmail.split("@")[0] || "user";
+  const displayName = localPart
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 
-// create() makes a Zustand store.
-// The function receives set, which updates the store.
-// persist() saves the store in localStorage so a refresh keeps the user signed in.
+  return {
+    ...currentUser,
+    email: normalizedEmail,
+    emailVerified: true,
+    name: currentUser.name || displayName || "PulseChat User",
+  };
+}
+
+// Auth store holds the demo email-verification session.
+// persist() saves it in localStorage so a page refresh keeps the user signed in.
 export const useAuthStore = create(
   persist(
     (set) => ({
       // State
       user: null,
       isAuthenticated: false,
-      error: "",
 
-      // Action: sign in with an email and password.
-      login: async (email, password) => {
-        // Clear any previous error before trying again.
-        set({ error: "" });
-
-        // Simulate a short network request.
-        await new Promise((resolve) => setTimeout(resolve, 900));
-
-        const isDemoAccount =
-          email === DEMO_ACCOUNT.email && password === DEMO_ACCOUNT.password;
-
-        if (isDemoAccount) {
-          // A real API would return the signed-in user here.
-          set({ user: currentUser, isAuthenticated: true, error: "" });
-          return { success: true };
-        }
-
-        const message = "Invalid email or password. Use the demo account below.";
-        set({ error: message });
-        return { success: false, error: message };
+      // Action: mark the email as verified and sign the demo user in.
+      loginWithEmail: (email) => {
+        const user = buildVerifiedUser(email);
+        set({ user, isAuthenticated: true });
+        return { success: true, user };
       },
 
-      // Action: sign out and forget the user.
+      // Action: sign out and forget the verified session.
       logout: () => {
-        set({ user: null, isAuthenticated: false, error: "" });
+        set({ user: null, isAuthenticated: false });
       },
 
       // Action: update the signed-in user's profile details.
@@ -56,16 +51,12 @@ export const useAuthStore = create(
           user: state.user ? { ...state.user, ...changes } : null,
         }));
       },
-
-      // Action: remove any login error message.
-      clearError: () => set({ error: "" }),
     }),
     {
       // The key used inside localStorage.
       name: "pulsechat-auth",
 
-      // Only save the fields we need.
-      // Functions and temporary error messages are not saved.
+      // Only save the fields we need for session persistence.
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,

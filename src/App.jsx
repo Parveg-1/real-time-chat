@@ -5,7 +5,6 @@ import ThemeController from "./components/layout/ThemeController";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
-import Register from "./pages/Register";
 import Settings from "./pages/Settings";
 
 // App defines all application routes.
@@ -21,9 +20,9 @@ function App() {
         {/* Visiting the root URL opens the login page. */}
         <Route path="/" element={<Navigate to="/login" replace />} />
 
-        {/* Authentication pages */}
+        {/* Authentication page (email OTP demo) */}
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/register" element={<Navigate to="/login" replace />} />
 
         {/*
           The dashboard is protected: signed-out users are redirected to /login.
@@ -44,6 +43,16 @@ function App() {
           element={
             <ProtectedRoute>
               <Dashboard view="status" />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Pulse AI also reuses the dashboard shell for consistent navigation. */}
+        <Route
+          path="/assistant"
+          element={
+            <ProtectedRoute>
+              <Dashboard view="assistant" />
             </ProtectedRoute>
           }
         />

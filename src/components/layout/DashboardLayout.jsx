@@ -19,6 +19,7 @@ function DashboardLayout({
   chatWindow,
   detailsPanel,
   statusContent = null,
+  assistantContent = null,
   onOpenContacts,
   onOpenGroups,
   onOpenMedia,
@@ -27,8 +28,10 @@ function DashboardLayout({
   // Controls the slide-over navigation on small screens.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Status uses this same shell so the sidebar and dialogs keep working.
-  const isStatusView = Boolean(statusContent);
+  // Status and Pulse AI use this same shell so the sidebar and dialogs
+  // keep working while the page occupies the full content area.
+  const pageContent = statusContent ?? assistantContent;
+  const isPageView = Boolean(pageContent);
 
   // On mobile, an open conversation takes over the screen. On wider
   // screens both columns stay visible, so this only affects small viewports.
@@ -57,11 +60,12 @@ function DashboardLayout({
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar for mobile and tablet. It is hidden on phones while a
+        {/* Top bar for mobile and tablet. It stays visible on full-width
+            pages. In the chat view it is hidden on phones while a
             conversation is open, because the chat header becomes the top bar. */}
         <header
           className={`h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden ${
-            isStatusView || !activeChatId ? "flex" : "hidden md:flex"
+            isPageView || !activeChatId ? "flex" : "hidden md:flex"
           }`}
         >
           <button
@@ -101,9 +105,9 @@ function DashboardLayout({
           </button>
         </header>
 
-        {/* Columns or the full-width status page */}
-        {isStatusView ? (
-          <div className="min-h-0 flex-1 overflow-hidden">{statusContent}</div>
+        {/* Full-width page (status or Pulse AI), or the three chat columns */}
+        {isPageView ? (
+          <div className="min-h-0 flex-1 overflow-hidden">{pageContent}</div>
         ) : (
           <div className="flex min-h-0 flex-1">
             {/* Column 1: conversation list.
